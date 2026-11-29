@@ -9,10 +9,12 @@ if CommandLine.arguments.contains("--selftest") {
     exit(0)
 }
 
+#if DEV
 if let i = CommandLine.arguments.firstIndex(of: "--screenshots"), i + 1 < CommandLine.arguments.count {
     MainActor.assumeIsolated { screenshots(to: URL(fileURLWithPath: CommandLine.arguments[i + 1])) }
     exit(0)
 }
+#endif
 
 /// Borderless panels can't take keyboard focus by default; settings needs it.
 final class KeyPanel: NSPanel {
@@ -386,6 +388,7 @@ func menuIcon(side: CGFloat = 18, alpha: CGFloat = 1) -> NSImage {
     }
 }
 
+#if DEV
 /// `CrAlert --screenshots DIR`: README images from mock data, a fake URL and token, saving nothing.
 @MainActor func screenshots(to dir: URL) {
     _ = NSApplication.shared
@@ -454,6 +457,7 @@ func menuIcon(side: CGFloat = 18, alpha: CGFloat = 1) -> NSImage {
         sample(false, "critical", "API p99 latency above 1s", "Resolved after 14m")
     }.frame(maxWidth: .infinity, maxHeight: .infinity).background(desk))
 }
+#endif
 
 MainActor.assumeIsolated {
     let app = NSApplication.shared

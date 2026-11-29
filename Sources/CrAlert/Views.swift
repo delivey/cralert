@@ -586,6 +586,7 @@ struct SettingsView: View {
                         editor($store.config.agentPrompt, height: 76)
                     }
                 }
+                #if DEV
                 group("Developer") {
                     row("Developer mode", "Show mock alerts instead of Grafana, to work on the UI.") {
                         toggle(Binding(get: { store.devMode }, set: { store.setDevMode($0) }))
@@ -607,6 +608,7 @@ struct SettingsView: View {
                         }
                     }
                 }
+                #endif
                 group("App") {
                     row("Launch at login", loginError ?? "Start Cralert when you log in.") { toggle($launchAtLogin) }
                     Hairline()

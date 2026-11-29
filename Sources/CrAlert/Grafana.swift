@@ -318,11 +318,13 @@ enum Keychain {
     /// `full: false` skips the history query when it ran in the last minute; the timed poll
     /// only needs current alerts to catch fires and resolves.
     func refresh(full: Bool = true) async {
+        #if DEV
         if devMode {
             apply(alerts: mockAlerts, changes: mockChanges, at: Date())
             onUpdate()
             return
         }
+        #endif
         guard !loading, !token.isEmpty else { return }
         guard let base = URL(string: config.grafanaURL), base.scheme != nil else { error = "Bad Grafana URL"; return }
         loading = true
@@ -380,6 +382,11 @@ enum Keychain {
     }
 
     // MARK: Developer mode: mock data in place of Grafana, through the same code path.
+    // Only in DEV builds (`./build.sh`); release builds (`./build.sh release`) leave it out.
+
+    #if !DEV
+    var devMode: Bool { false }
+    #else
 
     var devMode = UserDefaults.standard.bool(forKey: "devMode")
     @ObservationIgnored private var mockAlerts: [GrafanaAlert] = []
@@ -454,8 +461,10 @@ enum Keychain {
         n.time = Int64(at.timeIntervalSince1970 * 1000)
         return n
     }
+    #endif
 }
 
+#if DEV
 enum Mock {
     struct Rule {
         var name, severity, summary: String
@@ -482,6 +491,8 @@ enum Mock {
              labels: ["environment": "prod", "instance": "search-1"]),
     ]
 }
+
+#endif
 
 /// `CrAlert --selftest`: grouping, episodes, parsing and settings.
 func selfTest() {

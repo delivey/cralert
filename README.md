@@ -14,12 +14,19 @@ A macOS menu bar app for Grafana alerts. It shows what is firing and what fired 
 
 ## Install
 
-Requires macOS 26 and Xcode 26.
+Requires macOS 26 on Apple silicon. Download `Cralert.zip` from [Releases](../../releases), unzip it, move `Cralert.app` to Applications, then run this once, because the app is not notarized:
 
 ```sh
-./build.sh install   # builds Cralert.app, copies it to /Applications, opens it
+xattr -dr com.apple.quarantine /Applications/Cralert.app
 ```
 
-In Settings, set your Grafana URL and a service account token with read access to alerting and annotations. The token is kept in Keychain. Developer mode shows mock alerts, so you can work on the UI without Grafana.
+To build it yourself (needs Xcode 26):
+
+```sh
+./build.sh install   # dev build with developer mode, copied to /Applications and opened
+./build.sh release   # production build, zipped to build/Cralert.zip
+```
+
+In Settings, set your Grafana URL and a service account token with read access to alerting and annotations. The token is kept in Keychain. Dev builds add a developer mode with mock alerts, so you can work on the UI without Grafana.
 
 `CrAlert --selftest` runs the built-in checks. `CrAlert --screenshots docs` renders these images from mock data.
